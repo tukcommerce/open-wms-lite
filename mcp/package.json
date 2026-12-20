@@ -1,0 +1,14 @@
+{
+  "name": "open-wms-lite-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Open WMS Lite — 경량 MCP 서버(stdio). REST API(/api/agent/*)를 MCP 도구로 노출합니다.",
+  "bin": {
+    "open-wms-lite-mcp": "./server.mjs"
+  },
+  "main": "server.mjs",
+  "engines": {
+    "node": ">=18"
+  }
+}
