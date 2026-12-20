@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config'
+import { SUPABASE_URL, SUPABASE_ANON_KEY, DB_OPTIONS } from './config'
 
 export async function createClient() {
   const cookieStore = await cookies()
@@ -23,6 +23,7 @@ export async function createClient() {
           }
         },
       },
+      db: DB_OPTIONS,
     }
   )
 }

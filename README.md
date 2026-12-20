@@ -44,6 +44,8 @@ CS 티켓을 한 곳에서 처리하고, **AI 답변 초안**과 **3만 원 초�
    - 빠른 시작을 원하면 `Authentication → Sign In / Providers → Email → Confirm email` 을 끄면 가입 즉시 로그인됩니다.
 4. **Project Settings → API** 에서 세 값 복사: `Project URL` · `anon public` · `service_role`.
 
+> **같은 Supabase 프로젝트를 다른 앱과 함께 쓴다면** — 이 저장소의 `supabase/init-lite-schema.sql` 을 실행해 `lite` 스키마에 분리하고, 환경변수 `NEXT_PUBLIC_DB_SCHEMA=lite` 와 **Project Settings → Data API → Exposed schemas** 의 `lite` 추가만 하면 됩니다. (이 변형은 `auth.users` 트리거를 걸지 않고, 로그인 때 `lite.ensure_user_workspace()` 가 프로필·기본 창고를 자동 생성합니다.)
+
 ### ② Vercel Deploy 버튼 클릭
 
 아래 버튼으로 저장소를 Vercel 로 가져오고, 위에서 복사한 3개 값을 환경변수에 넣으면 배포 끝입니다.
@@ -78,6 +80,7 @@ CS 티켓을 한 곳에서 처리하고, **AI 답변 초안**과 **3만 원 초�
 | `NEXT_PUBLIC_SUPABASE_URL` | ✔ | Supabase Project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✔ | anon public 키 (브라우저 공개 값) |
 | `SUPABASE_SERVICE_ROLE_KEY` | ✔ | **서버 전용.** 판매 계정 자격 증명 저장·조회, 에이전트 토큰 인증 |
+| `NEXT_PUBLIC_DB_SCHEMA` | 선택 | Supabase 스키마 이름 (기본 `public`). 한 프로젝트를 다른 앱과 함께 쓸 때 `lite` 처럼 분리합니다 (`supabase/init-lite-schema.sql`) |
 | `GROQ_API_KEY` | 선택 | 있으면 AI 답변 초안에 Groq LLM 사용 ([무료 키 발급](https://console.groq.com/keys)) |
 | `OPENAI_API_KEY` | 선택 | 있으면 OpenAI LLM 사용. 둘 다 없으면 8종 유형별 템플릿으로 초안을 만듭니다 |
 | `AI_MODEL` | 선택 | 모델 변경 (기본: groq=`llama-3.3-70b-versatile`, openai=`gpt-4o-mini`) |
@@ -140,7 +143,8 @@ npm run lint
 
 ```
 open-wms-lite/
-├─ supabase/init.sql            # 통합 SQL 한 파일 (테이블·RLS·회원가입 트리거·권한)
+├─ supabase/init.sql            # 통합 SQL 한 파일 (public 스키마 · 테이블·RLS·회원가입 트리거·권한)
+├─ supabase/init-lite-schema.sql # 같은 내용을 `lite` 스키마에 분리 (여러 앱이 한 Supabase 프로젝트를 쓸 때)
 ├─ src/app/
 │  ├─ page.tsx                  # 첫 화면(소개) — 로그인 없이 "3분 체험하기" 버튼
 │  ├─ demo/page.tsx             # 로그인 없는 /demo 3분 체험 (샘플 주문 10건·CS 5건)

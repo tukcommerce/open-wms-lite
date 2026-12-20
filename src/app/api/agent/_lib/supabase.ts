@@ -1,7 +1,9 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/supabase/config'
+import { SUPABASE_URL, SUPABASE_ANON_KEY, DB_OPTIONS } from '@/lib/supabase/config'
 import { ApiError } from './errors'
 
+// db.schema 를 런타임 env(NEXT_PUBLIC_DB_SCHEMA)로 받으므로 스키마 제네릭은 string 으로 열어 두고,
+// 호출부가 쓰는 기본 타입(SupabaseClient = public 스키마)과 맞춘다.
 export type AgentSupabase = SupabaseClient
 
 const NO_SESSION = {
@@ -27,13 +29,14 @@ export function createAgentClient(accessToken: string): AgentSupabase {
   return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     global: { headers: { Authorization: `Bearer ${accessToken}` } },
     auth: NO_SESSION,
-  })
+    db: DB_OPTIONS,
+  }) as unknown as AgentSupabase
 }
 
 /** Anonymous client, used only for login / token refresh. */
 export function createAnonClient(): AgentSupabase {
   assertPublicConfig()
-  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: NO_SESSION })
+  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: NO_SESSION, db: DB_OPTIONS }) as unknown as AgentSupabase
 }
 
 /**
@@ -49,5 +52,5 @@ export function createServiceClient(): AgentSupabase {
   if (!key) {
     throw new ApiError(503, 'CONFIG_ERROR', 'SUPABASE_SERVICE_ROLE_KEY 가 설정되지 않았습니다. .env.example 을 참고해 환경변수를 채워 주세요')
   }
-  return createClient(SUPABASE_URL, key, { auth: NO_SESSION })
+  return createClient(SUPABASE_URL, key, { auth: NO_SESSION, db: DB_OPTIONS }) as unknown as AgentSupabase
 }

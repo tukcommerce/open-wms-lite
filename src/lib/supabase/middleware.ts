@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config'
+import { SUPABASE_URL, SUPABASE_ANON_KEY, DB_OPTIONS } from './config'
 import { DEFAULT_SIGNED_IN_PATH, isPublicAuthPath, resolveNextPath } from '@/lib/auth/password-reset'
 import { isPublicAssetPath } from '@/lib/http/static-assets'
 import { SESSION_USER_HEADER, sessionUserFromHeaderValue } from '@/lib/auth/session-header'
@@ -38,6 +38,7 @@ export async function updateSession(request: NextRequest) {
         pendingCookies = cookiesToSet
       },
     },
+    db: DB_OPTIONS,
   })
 
   const {
