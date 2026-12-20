@@ -39,7 +39,13 @@ async function loadProfile(supabase: SessionContext['supabase'], userId: string)
 }
 
 const loadSessionContext = cache(async (): Promise<SessionContext> => {
-  const supabase = await createClient()
+  let supabase: SessionContext['supabase']
+  try {
+    supabase = await createClient()
+  } catch {
+    // Supabase 환경변수가 아직 없는 첫 설치 상태 — 로그인 전으로 취급한다(페이지가 500 대신 안내를 보여 준다).
+    return { supabase: null as unknown as SessionContext['supabase'], user: null, profile: null }
+  }
   const headerStore = await headers().catch(() => null)
   const headerUserId = sessionUserFromHeaderValue(headerStore?.get(SESSION_USER_HEADER))
 
