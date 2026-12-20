@@ -21,7 +21,7 @@ export async function POST(request: Request): Promise<Response> {
     let created = false
     if (!profile || !profile.warehouse_id) {
       const supabase = await createClient()
-      const { error } = await supabase.rpc('ensure_user_workspace')
+      const { data, error } = await supabase.rpc('ensure_user_workspace')
       if (error) {
         throw new ApiError(
           500,
@@ -29,7 +29,9 @@ export async function POST(request: Request): Promise<Response> {
           '기본 창고를 만들지 못했습니다. Supabase SQL Editor 에서 supabase/init.sql 을 실행했는지 확인해 주세요',
         )
       }
-      profile = await currentSessionProfile()
+      // RPC 가 돌려준 행을 바로 쓴다(같은 요청에서 캐시된 currentSessionProfile 은 아직 비어 있다).
+      const row = (Array.isArray(data) ? data[0] : data) as typeof profile
+      if (row && row.warehouse_id) profile = row
       created = true
       if (!profile) throw new ApiError(401, 'UNAUTHORIZED', '로그인이 필요합니다')
     }

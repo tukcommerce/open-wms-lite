@@ -61,10 +61,16 @@ const loadSessionContext = cache(async (): Promise<SessionContext> => {
   let profile = await loadProfile(supabase, userId)
 
   // 프로필·창고가 없으면 안전 초기화(멱등). 실패해도 화면은 "설정 필요" 안내로 이어진다.
+  // 주의: RPC 뒤에 프로필을 다시 조회하지 않고 RPC 가 돌려준 행을 그대로 쓴다.
+  // (같은 요청 안에서 같은 GET fetch 를 두 번 보내면 Next 의 요청 메모이제이션이 첫 빈 응답을 돌려줘
+  //  첫 로그인 화면이 "창고를 준비하지 못했습니다"로 떨어졌다.)
   if (!profile || !profile.warehouse_id) {
     try {
-      const { error } = await supabase.rpc('ensure_user_workspace')
-      if (!error) profile = await loadProfile(supabase, userId)
+      const { data, error } = await supabase.rpc('ensure_user_workspace')
+      if (!error && data) {
+        const row = (Array.isArray(data) ? data[0] : data) as SessionContext['profile'] | null
+        if (row && row.warehouse_id) profile = row
+      }
     } catch {
       // RPC 가 아직 없을 수 있다(supabase/init.sql 미적용) — 아래에서 null 그대로 돌려준다.
     }
